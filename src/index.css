@@ -1,0 +1,275 @@
+@import 'tailwindcss';
+
+/* ───────────────────────── Design tokens ───────────────────────── */
+@theme {
+  --color-canvas: #fafaf8;
+  --color-canvas-2: #f2f1ed;
+  --color-surface: #ffffff;
+  --color-ink: #151515;
+  --color-ink-2: #777777;
+  --color-ink-soft: #4a4a47;
+  --color-line: #e8e7e2;
+  --color-line-strong: #d9d8d2;
+
+  --color-agent-blue: #3478f6;
+  --color-agent-violet: #8758ff;
+  --color-agent-coral: #ff5a70;
+  --color-agent-emerald: #13b89a;
+  --color-agent-tangerine: #ff963b;
+  --color-agent-magenta: #e84cb8;
+  --color-agent-cyan: #28bce8;
+  --color-agent-lime: #a5c940;
+  --color-agent-purple: #6741d9;
+  --color-agent-sunset: #f26b38;
+
+  --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, 'Times New Roman', serif;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-quart: cubic-bezier(0.25, 1, 0.5, 1);
+
+  --shadow-float: 0 1px 2px rgb(21 21 21 / 0.04), 0 8px 24px -8px rgb(21 21 21 / 0.1);
+  --shadow-lift: 0 1px 2px rgb(21 21 21 / 0.05), 0 24px 48px -20px rgb(21 21 21 / 0.22);
+}
+
+/* ───────────────────────── Base ───────────────────────── */
+@layer base {
+  html {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-canvas);
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: var(--color-agent-blue);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-agent-blue);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  img {
+    user-select: none;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped,
+html.scroll-locked {
+  overflow: hidden;
+}
+
+/* ───────────────────────── Swarm layer ───────────────────────── */
+.swarm-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  contain: strict;
+}
+
+/* Grain — the warm white canvas should feel like paper, not a void. */
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* An agent clicked this word / element. */
+.swarm-word {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  transition: color 0.5s var(--ease-expo);
+}
+.swarm-word::after {
+  content: '';
+  position: absolute;
+  left: -0.04em;
+  right: -0.04em;
+  bottom: 0.08em;
+  height: 0.3em;
+  background: var(--hit, var(--color-agent-blue));
+  opacity: 0.18;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.7s var(--ease-expo);
+  z-index: -1;
+  border-radius: 2px;
+}
+.swarm-word.swarm-hit {
+  color: var(--hit);
+}
+.swarm-word.swarm-hit::after {
+  transform: scaleX(1);
+}
+
+.swarm-btn {
+  transition:
+    box-shadow 0.5s var(--ease-expo),
+    transform 0.5s var(--ease-expo);
+}
+.swarm-btn.swarm-hit {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--hit) 35%, transparent);
+  transform: scale(0.985);
+}
+
+.swarm-frame {
+  transition: box-shadow 0.6s var(--ease-expo);
+}
+.swarm-frame.swarm-hit {
+  box-shadow: 0 0 0 1.5px var(--hit);
+}
+
+/* ───────────────────────── Typography helpers ───────────────────────── */
+.display {
+  font-family: var(--font-sans);
+  font-weight: 560;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+}
+.serif-accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+
+/* Masked line reveal: wrap text in .line > .line-inner */
+.line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+.line-inner {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* Animated underline links */
+.u-link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-repeat: no-repeat;
+  background-position: 100% 100%;
+  transition: background-size 0.6s var(--ease-expo);
+}
+.u-link:hover,
+.u-link:focus-visible {
+  background-size: 100% 1px;
+  background-position: 0% 100%;
+}
+
+/* Fine dotted paper for lab surfaces */
+.paper-grid {
+  background-image:
+    linear-gradient(to right, rgb(21 21 21 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(21 21 21 / 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.dot-grid {
+  background-image: radial-gradient(rgb(21 21 21 / 0.12) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+
+/* Caret for the live headline rewrite */
+.caret {
+  display: inline-block;
+  width: 0.06em;
+  height: 0.82em;
+  margin-left: 0.04em;
+  transform: translateY(0.06em);
+  background: currentColor;
+  animation: caret-blink 1s steps(1) infinite;
+}
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+.pulse-dot {
+  position: relative;
+}
+.pulse-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: inherit;
+  animation: pulse-ring 1.8s var(--ease-quart) infinite;
+}
+
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+.flow-dash {
+  animation: dash-flow 0.9s linear infinite;
+}
+
+@keyframes marquee-x {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Hide scrollbar for horizontal chips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
